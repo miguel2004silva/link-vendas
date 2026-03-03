@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerenciador de Vendas - Organização Clean</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; }
+        .card { transition: transform 0.2s, box-shadow 0.2s; }
+        .card:hover { transform: translateY(-2px); box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1); }
+        .toast {
+            visibility: hidden;
+            min-width: 250px;
+            margin-left: -125px;
+            background-color: #333;
+            color: #fff;
+            text-align: center;
+            border-radius: 8px;
+            padding: 16px;
+            position: fixed;
+            z-index: 1;
+            left: 50%;
+            bottom: 30px;
+            font-size: 14px;
+        }
+        .toast.show {
+            visibility: visible;
+            -webkit-animation: fadein 0.5s, fadeout 0.5s 2.5s;
+            animation: fadein 0.5s, fadeout 0.5s 2.5s;
+        }
+        @-webkit-keyframes fadein { from {bottom: 0; opacity: 0;} to {bottom: 30px; opacity: 1;} }
+        @keyframes fadein { from {bottom: 0; opacity: 0;} to {bottom: 30px; opacity: 1;} }
+        @-webkit-keyframes fadeout { from {bottom: 30px; opacity: 1;} to {bottom: 0; opacity: 0;} }
+        @keyframes fadeout { from {bottom: 30px; opacity: 1;} to {bottom: 0; opacity: 0;} }
+    </style>
+</head>
+<body class="text-slate-800">
+
+    <div id="toast" class="toast">Copiado com sucesso!</div>
+
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-10">
+        <div class="max-w-6xl mx-auto px-4 py-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+                <h1 class="text-2xl font-bold text-indigo-600 flex items-center gap-2">
+                    <i class="fas fa-box-open"></i> Gerenciador de Vendas
+                </h1>
+                <p class="text-slate-500 text-sm mt-1">Organize seus produtos e acessos de forma rápida.</p>
+            </div>
+            <div class="relative flex-1 max-w-md">
+                <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400">
+                    <i class="fas fa-search"></i>
+                </span>
+                <input type="text" id="searchInput" placeholder="Buscar produto ou e-mail..." 
+                    class="block w-full pl-10 pr-3 py-2 border border-slate-300 rounded-lg bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all">
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 py-8">
+        
+        <!-- Seção de Produtos -->
+        <section class="mb-12">
+            <div class="flex items-center gap-3 mb-6">
+                <div class="h-8 w-1 bg-indigo-500 rounded-full"></div>
+                <h2 class="text-xl font-semibold text-slate-700">Produtos & Links de Entrega</h2>
+            </div>
+            
+            <div id="productsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Cards de Produtos -->
+                <div class="card bg-white p-5 rounded-xl border border-slate-200 flex flex-col justify-between" data-search="Fábrica de Views">
+                    <div>
+                        <div class="w-10 h-10 bg-indigo-100 text-indigo-600 rounded-lg flex items-center justify-center mb-4">
+                            <i class="fas fa-video"></i>
+                        </div>
+                        <h3 class="font-bold text-lg mb-2">Fábrica de Views</h3>
+                        <p class="text-slate-500 text-xs mb-4 truncate">https://drive.google.com/drive/folders/1C5G7f6WbjoAawBcTubDZdYVGRrmiXiqV?usp=drive_link</p>
+                    </div>
+                    <div class="flex gap-2">
+                        <button onclick="copyToClipboard('https://drive.google.com/drive/folders/1C5G7f6WbjoAawBcTubDZdYVGRrmiXiqV?usp=drive_link')" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white py-2 rounded-lg text-sm font-medium transition-colors flex items-center justify-center gap-2">
+                            <i class="fas fa-copy"></i> Copiar Link
+                        </button>
+                        <a href="https://drive.google.com/drive/folders/1C5G7f6WbjoAawBcTubDZdYVGRrmiXiqV?usp=drive_link" target="_blank" class="p-2 border border-slate-200 rounded-lg hover:bg-slate-50 text-slate-400 hover:text-indigo-600 transition-all">
+                            <i class="fas fa-external-link-alt"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="card bg-white p-5 rounded-xl border border-slate-200 flex flex-col justify-between" data-search="Guia Estudante Nota 10">
+                    <div>
+                        <div class="w-10 h-10 bg-blue-100 text-blue-600 rounded-lg flex items-center justify-center mb-4">
+                            <i class="fas fa-graduation-cap"></i>
+                        </div>
+                        <h3 class="font-bold text-lg mb-2">Guia Estudante Nota 10</h3>
+                        <p class="text-slate-500 text-xs mb-4 truncate">https://drive.google.com/drive/folders/1IjkWU7GvbbIm1IUTmdUhcf5eJ9bDJBY1?usp=drive_link</p>
+                    </div>
+                    <div class="flex gap-2">
+                        <button onclick="copyToClipboard('https://drive.google.com/drive/folders/1IjkWU7GvbbIm1IUTmdUhcf5eJ9bDJBY1?usp=drive_link')" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white py-2 rounded-lg text-sm font-medium transition-colors flex items-center justify-center gap-2">
+                            <i class="fas fa-copy"></i> Copiar Link
+                        </button>
+                        <a href="https://drive.google.com/drive/folders/1IjkWU7GvbbIm1IUTmdUhcf5eJ9bDJBY1?usp=drive_link" target="_blank" class="p-2 border border-slate-200 rounded-lg hover:bg-slate-50 text-slate-400 hover:text-blue-600 transition-all">
+                            <i class="fas fa-external-link-alt"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="card bg-white p-5 rounded-xl border border-slate-200 flex flex-col justify-between" data-search="Guia Free Fire">
+                    <div>
+                        <div class="w-10 h-10 bg-orange-100 text-orange-600 rounded-lg flex items-center justify-center mb-4">
+                            <i class="fas fa-gamepad"></i>
+                        </div>
+                        <h3 class="font-bold text-lg mb-2">Guia Free Fire</h3>
+                        <p class="text-slate-500 text-xs mb-4 truncate">https://drive.google.com/drive/folders/1uUyKQjU635Okcb2dI1hCydbmSAiClOdp?usp=drive_link</p>
+                    </div>
+                    <div class="flex gap-2">
+                        <button onclick="copyToClipboard('https://drive.google.com/drive/folders/1uUyKQjU635Okcb2dI1hCydbmSAiClOdp?usp=drive_link')" class="flex-1 bg-orange-600 hover:bg-orange-700 text-white py-2 rounded-lg text-sm font-medium transition-colors flex items-center justify-center gap-2">
+                            <i class="fas fa-copy"></i> Copiar Link
+                        </button>
+                        <a href="https://drive.google.com/drive/folders/1uUyKQjU635Okcb2dI1hCydbmSAiClOdp?usp=drive_link" target="_blank" class="p-2 border border-slate-200 rounded-lg hover:bg-slate-50 text-slate-400 hover:text-orange-600 transition-all">
+                            <i class="fas fa-external-link-alt"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="card bg-white p-5 rounded-xl border border-slate-200 flex flex-col justify-between" data-search="Guia Clash Royale">
+                    <div>
+                        <div class="w-10 h-10 bg-yellow-100 text-yellow-600 rounded-lg flex items-center justify-center mb-4">
+                            <i class="fas fa-chess-knight"></i>
+                        </div>
+                        <h3 class="font-bold text-lg mb-2">Guia Clash Royale</h3>
+                        <p class="text-slate-500 text-xs mb-4 truncate">https://drive.google.com/drive/folders/1H_4TgR04H2GIOwuAnUDci8MQW52C4vPa?usp=drive_link</p>
+                    </div>
+                    <div class="flex gap-2">
+                        <button onclick="copyToClipboard('https://drive.google.com/drive/folders/1H_4TgR04H2GIOwuAnUDci8MQW52C4vPa?usp=drive_link')" class="flex-1 bg-yellow-600 hover:bg-yellow-700 text-white py-2 rounded-lg text-sm font-medium transition-colors flex items-center justify-center gap-2">
+                            <i class="fas fa-copy"></i> Copiar Link
+                        </button>
+                        <a href="https://drive.google.com/drive/folders/1H_4TgR04H2GIOwuAnUDci8MQW52C4vPa?usp=drive_link" target="_blank" class="p-2 border border-slate-200 rounded-lg hover:bg-slate-50 text-slate-400 hover:text-yellow-600 transition-all">
+                            <i class="fas fa-external-link-alt"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="card bg-white p-5 rounded-xl border border-slate-200 flex flex-col justify-between" data-search="Guia Valorant">
+                    <div>
+                        <div class="w-10 h-10 bg-red-100 text-red-600 rounded-lg flex items-center justify-center mb-4">
+                            <i class="fas fa-crosshairs"></i>
+                        </div>
+                        <h3 class="font-bold text-lg mb-2">Guia Valorant</h3>
+                        <p class="text-slate-500 text-xs mb-4 truncate">https://drive.google.com/drive/folders/1apKlW5hqmAXER8G7liVz9Cjyk-sD1Yjz?usp=drive_link</p>
+                    </div>
+                    <div class="flex gap-2">
+                        <button onclick="copyToClipboard('https://drive.google.com/drive/folders/1apKlW5hqmAXER8G7liVz9Cjyk-sD1Yjz?usp=drive_link')" class="flex-1 bg-red-600 hover:bg-red-700 text-white py-2 rounded-lg text-sm font-medium transition-colors flex items-center justify-center gap-2">
+                            <i class="fas fa-copy"></i> Copiar Link
+                        </button>
+                        <a href="https://drive.google.com/drive/folders/1apKlW5hqmAXER8G7liVz9Cjyk-sD1Yjz?usp=drive_link" target="_blank" class="p-2 border border-slate-200 rounded-lg hover:bg-slate-50 text-slate-400 hover:text-red-600 transition-all">
+                            <i class="fas fa-external-link-alt"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="card bg-white p-5 rounded-xl border border-slate-200 flex flex-col justify-between" data-search="Páscoa Lucrativa">
+                    <div>
+                        <div class="w-10 h-10 bg-pink-100 text-pink-600 rounded-lg flex items-center justify-center mb-4">
+                            <i class="fas fa-egg"></i>
+                        </div>
+                        <h3 class="font-bold text-lg mb-2">Páscoa Lucrativa</h3>
+                        <p class="text-slate-500 text-xs mb-4 truncate">https://drive.google.com/drive/folders/194PlHIZqaFimwYCDL7UVYjqtgQaecorz?usp=drive_link</p>
+                    </div>
+                    <div class="flex gap-2">
+                        <button onclick="copyToClipboard('https://drive.google.com/drive/folders/194PlHIZqaFimwYCDL7UVYjqtgQaecorz?usp=drive_link')" class="flex-1 bg-pink-600 hover:bg-pink-700 text-white py-2 rounded-lg text-sm font-medium transition-colors flex items-center justify-center gap-2">
+                            <i class="fas fa-copy"></i> Copiar Link
+                        </button>
+                        <a href="https://drive.google.com/drive/folders/194PlHIZqaFimwYCDL7UVYjqtgQaecorz?usp=drive_link" target="_blank" class="p-2 border border-slate-200 rounded-lg hover:bg-slate-50 text-slate-400 hover:text-pink-600 transition-all">
+                            <i class="fas fa-external-link-alt"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="card bg-white p-5 rounded-xl border border-slate-200 flex flex-col justify-between" data-search="Pack Planilhas">
+                    <div>
+                        <div class="w-10 h-10 bg-green-100 text-green-600 rounded-lg flex items-center justify-center mb-4">
+                            <i class="fas fa-file-excel"></i>
+                        </div>
+                        <h3 class="font-bold text-lg mb-2">Pack Planilhas</h3>
+                        <p class="text-slate-500 text-xs mb-4 truncate">https://drive.google.com/drive/folders/1K_iV1wpDX3j5rhsQCxq2oG0jatQrimCl?usp=drive_link</p>
+                    </div>
+                    <div class="flex gap-2">
+                        <button onclick="copyToClipboard('https://drive.google.com/drive/folders/1K_iV1wpDX3j5rhsQCxq2oG0jatQrimCl?usp=drive_link')" class="flex-1 bg-green-600 hover:bg-green-700 text-white py-2 rounded-lg text-sm font-medium transition-colors flex items-center justify-center gap-2">
+                            <i class="fas fa-copy"></i> Copiar Link
+                        </button>
+                        <a href="https://drive.google.com/drive/folders/1K_iV1wpDX3j5rhsQCxq2oG0jatQrimCl?usp=drive_link" target="_blank" class="p-2 border border-slate-200 rounded-lg hover:bg-slate-50 text-slate-400 hover:text-green-600 transition-all">
+                            <i class="fas fa-external-link-alt"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Seção de E-mails -->
+        <section>
+            <div class="flex items-center gap-3 mb-6">
+                <div class="h-8 w-1 bg-emerald-500 rounded-full"></div>
+                <h2 class="text-xl font-semibold text-slate-700">Contas Disponíveis para Venda</h2>
+            </div>
+
+            <div id="emailsList" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Itens de E-mail -->
+                <div class="card bg-white p-4 rounded-xl border border-slate-200 flex items-center justify-between gap-4" data-search="hskxisbwjziuc@gmail.com">
+                    <div class="flex items-center gap-4 flex-1 min-w-0">
+                        <div class="w-10 h-10 bg-slate-100 text-slate-500 rounded-full flex items-center justify-center flex-shrink-0">
+                            <i class="fas fa-envelope"></i>
+                        </div>
+                        <div class="truncate">
+                            <p class="font-medium text-slate-800 truncate">hskxisbwjziuc@gmail.com</p>
+                            <p class="text-slate-400 text-xs">Senha: sirleney67A.</p>
+                        </div>
+                    </div>
+                    <div class="flex gap-2">
+                        <button onclick="copyToClipboard('hskxisbwjziuc@gmail.com')" title="Copiar E-mail" class="p-2 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-all">
+                            <i class="fas fa-user"></i>
+                        </button>
+                        <button onclick="copyToClipboard('sirleney67A.')" title="Copiar Senha" class="p-2 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-all">
+                            <i class="fas fa-key"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="card bg-white p-4 rounded-xl border border-slate-200 flex items-center justify-between gap-4" data-search="bolip0221@gmail.com">
+                    <div class="flex items-center gap-4 flex-1 min-w-0">
+                        <div class="w-10 h-10 bg-slate-100 text-slate-500 rounded-full flex items-center justify-center flex-shrink-0">
+                            <i class="fas fa-envelope"></i>
+                        </div>
+                        <div class="truncate">
+                            <p class="font-medium text-slate-800 truncate">bolip0221@gmail.com</p>
+                            <p class="text-slate-400 text-xs">Senha: jagunsso908Am.</p>
+                        </div>
+                    </div>
+                    <div class="flex gap-2">
+                        <button onclick="copyToClipboard('bolip0221@gmail.com')" title="Copiar E-mail" class="p-2 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-all">
+                            <i class="fas fa-user"></i>
+                        </button>
+                        <button onclick="copyToClipboard('jagunsso908Am.')" title="Copiar Senha" class="p-2 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-all">
+                            <i class="fas fa-key"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="card bg-white p-4 rounded-xl border border-slate-200 flex items-center justify-between gap-4" data-search="janalopina9@gmail.com">
+                    <div class="flex items-center gap-4 flex-1 min-w-0">
+                        <div class="w-10 h-10 bg-slate-100 text-slate-500 rounded-full flex items-center justify-center flex-shrink-0">
+                            <i class="fas fa-envelope"></i>
+                        </div>
+                        <div class="truncate">
+                            <p class="font-medium text-slate-800 truncate">janalopina9@gmail.com</p>
+                            <p class="text-slate-400 text-xs">Senha: janinha209087A.</p>
+                        </div>
+                    </div>
+                    <div class="flex gap-2">
+                        <button onclick="copyToClipboard('janalopina9@gmail.com')" title="Copiar E-mail" class="p-2 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-all">
+                            <i class="fas fa-user"></i>
+                        </button>
+                        <button onclick="copyToClipboard('janinha209087A.')" title="Copiar Senha" class="p-2 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-all">
+                            <i class="fas fa-key"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="card bg-white p-4 rounded-xl border border-slate-200 flex items-center justify-between gap-4" data-search="yulomajdi@gmail.com">
+                    <div class="flex items-center gap-4 flex-1 min-w-0">
+                        <div class="w-10 h-10 bg-slate-100 text-slate-500 rounded-full flex items-center justify-center flex-shrink-0">
+                            <i class="fas fa-envelope"></i>
+                        </div>
+                        <div class="truncate">
+                            <p class="font-medium text-slate-800 truncate">yulomajdi@gmail.com</p>
+                            <p class="text-slate-400 text-xs">Senha: MalopKiitu78.</p>
+                        </div>
+                    </div>
+                    <div class="flex gap-2">
+                        <button onclick="copyToClipboard('yulomajdi@gmail.com')" title="Copiar E-mail" class="p-2 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-all">
+                            <i class="fas fa-user"></i>
+                        </button>
+                        <button onclick="copyToClipboard('MalopKiitu78.')" title="Copiar Senha" class="p-2 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-all">
+                            <i class="fas fa-key"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="card bg-white p-4 rounded-xl border border-slate-200 flex items-center justify-between gap-4" data-search="jupailxoliun@gmail.com">
+                    <div class="flex items-center gap-4 flex-1 min-w-0">
+                        <div class="w-10 h-10 bg-slate-100 text-slate-500 rounded-full flex items-center justify-center flex-shrink-0">
+                            <i class="fas fa-envelope"></i>
+                        </div>
+                        <div class="truncate">
+                            <p class="font-medium text-slate-800 truncate">jupailxoliun@gmail.com</p>
+                            <p class="text-slate-400 text-xs">Senha: JUJUjapo22.</p>
+                        </div>
+                    </div>
+                    <div class="flex gap-2">
+                        <button onclick="copyToClipboard('jupailxoliun@gmail.com')" title="Copiar E-mail" class="p-2 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-all">
+                            <i class="fas fa-user"></i>
+                        </button>
+                        <button onclick="copyToClipboard('JUJUjapo22.')" title="Copiar Senha" class="p-2 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-all">
+                            <i class="fas fa-key"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="card bg-white p-4 rounded-xl border border-slate-200 flex items-center justify-between gap-4" data-search="iskkwhx@gmail.com">
+                    <div class="flex items-center gap-4 flex-1 min-w-0">
+                        <div class="w-10 h-10 bg-slate-100 text-slate-500 rounded-full flex items-center justify-center flex-shrink-0">
+                            <i class="fas fa-envelope"></i>
+                        </div>
+                        <div class="truncate">
+                            <p class="font-medium text-slate-800 truncate">iskkwhx@gmail.com</p>
+                            <p class="text-slate-400 text-xs">Senha: naubHUAJ8929</p>
+                        </div>
+                    </div>
+                    <div class="flex gap-2">
+                        <button onclick="copyToClipboard('iskkwhx@gmail.com')" title="Copiar E-mail" class="p-2 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-all">
+                            <i class="fas fa-user"></i>
+                        </button>
+                        <button onclick="copyToClipboard('naubHUAJ8929')" title="Copiar Senha" class="p-2 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-all">
+                            <i class="fas fa-key"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="card bg-white p-4 rounded-xl border border-slate-200 flex items-center justify-between gap-4" data-search="labareda168@gmail.com">
+                    <div class="flex items-center gap-4 flex-1 min-w-0">
+                        <div class="w-10 h-10 bg-slate-100 text-slate-500 rounded-full flex items-center justify-center flex-shrink-0">
+                            <i class="fas fa-envelope"></i>
+                        </div>
+                        <div class="truncate">
+                            <p class="font-medium text-slate-800 truncate">labareda168@gmail.com</p>
+                            <p class="text-slate-400 text-xs">Senha: LabaRedaDa55896</p>
+                        </div>
+                    </div>
+                    <div class="flex gap-2">
+                        <button onclick="copyToClipboard('labareda168@gmail.com')" title="Copiar E-mail" class="p-2 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-all">
+                            <i class="fas fa-user"></i>
+                        </button>
+                        <button onclick="copyToClipboard('LabaRedaDa55896')" title="Copiar Senha" class="p-2 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-all">
+                            <i class="fas fa-key"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="mt-20 py-10 border-t border-slate-200 bg-white">
+        <div class="max-w-6xl mx-auto px-4 text-center">
+            <p class="text-slate-400 text-sm">© 2026 Meu Gerenciador de Vendas. Feito para ser rápido e eficiente.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Função para copiar para a área de transferência
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                showToast();
+            }).catch(err => {
+                console.error('Erro ao copiar: ', err);
+            });
+        }
+
+        // Mostrar aviso de cópia
+        function showToast() {
+            const toast = document.getElementById("toast");
+            toast.className = "toast show";
+            setTimeout(() => { toast.className = toast.className.replace("show", ""); }, 3000);
+        }
+
+        // Funcionalidade de Busca
+        const searchInput = document.getElementById('searchInput');
+        const cards = document.querySelectorAll('.card');
+
+        searchInput.addEventListener('input', (e) => {
+            const term = e.target.value.toLowerCase();
+            
+            cards.forEach(card => {
+                const searchData = card.getAttribute('data-search').toLowerCase();
+                if (searchData.includes(term)) {
+                    card.style.display = 'flex';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        });
+    </script>
+</body>
+</html>
